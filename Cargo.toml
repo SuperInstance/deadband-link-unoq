@@ -1,0 +1,13 @@
+[package]
+name = "deadband-link-unoq"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT"
+description = "The deadband-link queue remade for the Arduino Uno Q: deadband + heartbeat admission, priority store-and-forward, windowed packer with a gamma+H=C ledger — C++ header for the MCU, Rust mirror for host verification, decision-for-decision identical"
+repository = "https://github.com/SuperInstance/deadband-link-unoq"
+homepage = "https://github.com/SuperInstance/deadband-link-unoq"
+keywords = ["arduino", "uno-q", "deadband", "telemetry", "no-std"]
+categories = ["embedded", "no-std"]
+
+[dependencies]

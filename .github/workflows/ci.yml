@@ -1,0 +1,34 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host bench (the exact code the sketch runs)
+        run: |
+          cat > /tmp/host_main.cpp <<'CPP'
+          #include <stdio.h>
+          #include "bench.h"
+          int main() {
+            static dblbench::EventList events;
+            dblbench::gen_events(events, 42);
+            dblbench::Metrics a = dblbench::run_arm(events, false);
+            dblbench::Metrics b = dblbench::run_arm(events, true);
+            printf("naive packets=%d dropped=%d alarm_lat=%.2f\n", a.packets, a.dropped, a.alarm_mean_latency_s);
+            printf("deadband packets=%d dropped=%d alarm_lat=%.2f\n", b.packets, b.dropped, b.alarm_mean_latency_s);
+            return (b.dropped == 0 && b.packets < a.packets) ? 0 : 1;
+          }
+          CPP
+          g++ -O2 -std=c++11 -Wall -Wextra -I arduino/src -o /tmp/host_bench /tmp/host_main.cpp
+          /tmp/host_bench
